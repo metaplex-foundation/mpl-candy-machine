@@ -55,7 +55,7 @@ jobs:
 
       - name: Run tests
         shell: bash
-        working-directory: configs/program-scripts
+        working-directory: configs/scripts/program
         run: ./test.sh
         env:
           PROGRAM: ${{ matrix.program }}

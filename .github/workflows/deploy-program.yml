@@ -84,6 +84,12 @@ jobs:
             SHA="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GIT_REF}" --jq .sha)" \
               || { echo "::error::'$GIT_REF' is not a commit, branch or tag of this repository"; exit 1; }
           fi
+          if [ "$TYPE" = ref ]; then
+            # The shared test workflow runs configs/scripts/program/test.sh;
+            # commits from before the scripts moved there cannot be built and tested.
+            gh api "repos/${GITHUB_REPOSITORY}/contents/configs/scripts/program/test.sh?ref=${SHA}" --silent \
+              || { echo "::error::$SHA has no configs/scripts/program/test.sh; deploy a release tag or a commit with the configs/scripts/program layout"; exit 1; }
+          fi
           echo "type=$TYPE" >> "$GITHUB_OUTPUT"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "$GIT_REF -> $SHA ($TYPE)"

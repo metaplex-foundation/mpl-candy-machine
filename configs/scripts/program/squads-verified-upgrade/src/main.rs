@@ -316,28 +316,49 @@ fn extract_verified_build_instruction(
         .into());
     }
 
-    // The otter-verify build record is per-program (its PDA is derived from the
-    // program address), so the program being upgraded must appear in the
-    // instruction's accounts. This rejects a record exported for a different
-    // program.
-    let references_program = instruction
-        .accounts
-        .iter()
-        .any(|meta| &meta.pubkey == expected_program);
-    if !references_program {
+    // Account layout check: `solana-verify export-pda-tx` emits initialize and
+    // update with exactly [build-record PDA (writable), uploader (signer),
+    // program, system program], and otter-verify reads the program from
+    // position 2. Check by position, not membership, so a record whose PDA or
+    // program slot names another program cannot ride along with this upgrade.
+    if instruction.accounts.len() != 4 {
         return Err(format!(
-            "verified-build instruction does not reference the upgraded program {expected_program}"
+            "verified-build instruction has {} accounts, expected 4 (pda, uploader, program, system program)",
+            instruction.accounts.len()
         )
         .into());
     }
-
-    let signs = instruction
-        .accounts
-        .iter()
-        .any(|meta| &meta.pubkey == expected_uploader && meta.is_signer);
-    if !signs {
+    let (expected_pda, _) = Pubkey::find_program_address(
+        &[b"otter_verify", expected_uploader.as_ref(), expected_program.as_ref()],
+        &otter_verify,
+    );
+    let pda = &instruction.accounts[0];
+    if pda.pubkey != expected_pda || !pda.is_writable {
         return Err(format!(
-            "verified-build instruction does not require uploader {expected_uploader} as a signer"
+            "verified-build instruction account 0 is {} (writable: {}), expected the writable build-record PDA {expected_pda} for uploader {expected_uploader} and program {expected_program}",
+            pda.pubkey, pda.is_writable
+        )
+        .into());
+    }
+    let uploader = &instruction.accounts[1];
+    if &uploader.pubkey != expected_uploader || !uploader.is_signer {
+        return Err(format!(
+            "verified-build instruction account 1 is {} (signer: {}), expected uploader {expected_uploader} as a signer",
+            uploader.pubkey, uploader.is_signer
+        )
+        .into());
+    }
+    if &instruction.accounts[2].pubkey != expected_program {
+        return Err(format!(
+            "verified-build instruction account 2 is {}, expected the upgraded program {expected_program}",
+            instruction.accounts[2].pubkey
+        )
+        .into());
+    }
+    if instruction.accounts[3].pubkey != solana_sdk::system_program::id() {
+        return Err(format!(
+            "verified-build instruction account 3 is {}, expected the system program",
+            instruction.accounts[3].pubkey
         )
         .into());
     }

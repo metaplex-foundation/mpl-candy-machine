@@ -1,5 +1,11 @@
 [profile.release]
 overflow-checks = true
+# Size-optimized code keeps every Anchor-generated `try_accounts` frame under
+# the 4 KB SBF limit. With the default opt-level 3, Anchor 0.28 gives each
+# account field its own ~200-byte `Result<_, anchor_lang::error::Error>` stack
+# slot, and the larger instructions overflow by up to 1.8 KB. On SBPF v3 frames
+# are contiguous, so an overflow corrupts the caller instead of faulting.
+opt-level = "s"
 
 [workspace]
 members = [

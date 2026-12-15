@@ -209,6 +209,32 @@ test('it can create a candy guard with guard groups', async (t) => {
   });
 });
 
+test('it can create a candy guard with ten guard groups', async (t) => {
+  // Given a base address.
+  const umi = await createUmi();
+  const base = generateSigner(umi);
+
+  // When we create a new candy guard with ten empty guard groups.
+  // Loading the guard data must fit in the program's 32 KB heap.
+  const labels = Array.from({ length: 10 }, (_, i) => `GROUP${i}`);
+  await transactionBuilder()
+    .add(
+      createCandyGuard(umi, {
+        base,
+        groups: labels.map((label) => ({ label, guards: {} })),
+      })
+    )
+    .sendAndConfirm(umi);
+
+  // Then a new candy guard account was created with all ten groups.
+  const candyGuard = findCandyGuardPda(umi, { base: base.publicKey });
+  const candyGuardAccount = await fetchCandyGuard(umi, candyGuard);
+  t.deepEqual(
+    candyGuardAccount.groups.map((group) => group.label),
+    labels
+  );
+});
+
 test('it fails to create a group with a label that is too long', async (t) => {
   // Given a base address.
   const umi = await createUmi();

@@ -5,9 +5,10 @@
 # Programs.
 
 program_common: &program_common
-  - ".github/workflows/build-programs.yml"
-  - ".github/workflows/test-programs.yml"
   - ".github/workflows/main.yml"
+  - ".github/file-filters.yml"
+  - ".github/programs.json"
+  - ".github/.env"
   - "configs/scripts/program/**"
 
 candy_machine_core_program: &candy_machine_core_program
@@ -26,8 +27,10 @@ programs: &programs
 
 client_common: &client_common
   - *programs
-  - ".github/workflows/test-js.yml"
   - ".github/workflows/main.yml"
+  - ".github/file-filters.yml"
+  - ".github/programs.json"
+  - ".github/.env"
   - "configs/shank.cjs"
   - "configs/kinobi.cjs"
 

@@ -33,14 +33,18 @@ env:
 jobs:
   build_programs:
     name: Programs
-    uses: ./.github/workflows/build-programs.yml
-    secrets: inherit
+    uses: metaplex-foundation/actions/.github/workflows/build-programs.yml@be9a347c2c170c005bac57adfe9403b29d0569a1 # v2.3.0
+    permissions:
+      contents: read
+    with:
+      runner: ubuntu-latest-16-cores
 
   test_js:
     name: JS client
     needs: build_programs
-    uses: ./.github/workflows/test-js.yml
-    secrets: inherit
+    uses: metaplex-foundation/actions/.github/workflows/test-js-client.yml@be9a347c2c170c005bac57adfe9403b29d0569a1 # v2.3.0
+    permissions:
+      contents: read
 
   deploy_js:
     name: JS client / Deploy

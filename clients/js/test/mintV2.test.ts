@@ -324,6 +324,48 @@ test('it can mint from a candy guard with groups', async (t) => {
   await assertSuccessfulMint(t, umi, { mint, owner: minter });
 });
 
+test('it can mint from the last group of a candy guard with ten groups', async (t) => {
+  // Given a candy machine whose candy guard has ten guard groups.
+  const umi = await createUmi();
+  const collectionMint = (await createCollectionNft(umi)).publicKey;
+  const destination = generateSigner(umi).publicKey;
+  const labels = Array.from({ length: 10 }, (_, i) => `GROUP${i}`);
+  const candyMachineSigner = await createV2(umi, {
+    collectionMint,
+    configLines: [{ name: 'Degen #1', uri: 'https://example.com/degen/1' }],
+    guards: {
+      botTax: { lamports: sol(0.01), lastInstruction: true },
+      solPayment: { lamports: sol(2), destination },
+    },
+    groups: labels.map((label) => ({
+      label,
+      guards: { startDate: { date: yesterday() } },
+    })),
+  });
+  const candyMachine = candyMachineSigner.publicKey;
+
+  // When we mint from it using the last group.
+  const mint = generateSigner(umi);
+  const minter = generateSigner(umi);
+  await transactionBuilder()
+    .add(setComputeUnitLimit(umi, { units: 600_000 }))
+    .add(
+      mintV2(umi, {
+        candyMachine,
+        nftMint: mint,
+        minter,
+        collectionMint,
+        collectionUpdateAuthority: umi.identity.publicKey,
+        mintArgs: { solPayment: { destination } },
+        group: 'GROUP9',
+      })
+    )
+    .sendAndConfirm(umi);
+
+  // Then the mint was successful.
+  await assertSuccessfulMint(t, umi, { mint, owner: minter });
+});
+
 test('it cannot mint using the default guards if the candy guard has groups', async (t) => {
   // Given a candy machine with guard groups.
   const umi = await createUmi();

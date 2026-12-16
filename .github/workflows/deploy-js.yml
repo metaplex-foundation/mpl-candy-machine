@@ -33,7 +33,7 @@ env:
 jobs:
   build_programs:
     name: Programs
-    uses: metaplex-foundation/actions/.github/workflows/build-programs.yml@be9a347c2c170c005bac57adfe9403b29d0569a1 # v2.3.0
+    uses: metaplex-foundation/actions/.github/workflows/build-programs.yml@f391c1325ab99e9485893be064ae3c11acf2393a # v2.3.1
     permissions:
       contents: read
     with:
@@ -42,7 +42,7 @@ jobs:
   test_js:
     name: JS client
     needs: build_programs
-    uses: metaplex-foundation/actions/.github/workflows/test-js-client.yml@be9a347c2c170c005bac57adfe9403b29d0569a1 # v2.3.0
+    uses: metaplex-foundation/actions/.github/workflows/test-js-client.yml@f391c1325ab99e9485893be064ae3c11acf2393a # v2.3.1
     permissions:
       contents: read
 

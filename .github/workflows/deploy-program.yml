@@ -99,7 +99,7 @@ jobs:
     name: Programs
     if: needs.check_tag.outputs.type == 'ref'
     needs: check_tag
-    uses: metaplex-foundation/actions/.github/workflows/build-programs.yml@be9a347c2c170c005bac57adfe9403b29d0569a1 # v2.3.0
+    uses: metaplex-foundation/actions/.github/workflows/build-programs.yml@f391c1325ab99e9485893be064ae3c11acf2393a # v2.3.1
     permissions:
       contents: read
     with:
@@ -110,7 +110,7 @@ jobs:
     name: Programs
     if: needs.check_tag.outputs.type == 'ref'
     needs: [check_tag, build_programs]
-    uses: metaplex-foundation/actions/.github/workflows/test-programs.yml@be9a347c2c170c005bac57adfe9403b29d0569a1 # v2.3.0
+    uses: metaplex-foundation/actions/.github/workflows/test-programs.yml@f391c1325ab99e9485893be064ae3c11acf2393a # v2.3.1
     permissions:
       contents: read
     with:
@@ -121,7 +121,7 @@ jobs:
     name: JS client
     if: needs.check_tag.outputs.type == 'ref'
     needs: [check_tag, build_programs]
-    uses: metaplex-foundation/actions/.github/workflows/test-js-client.yml@be9a347c2c170c005bac57adfe9403b29d0569a1 # v2.3.0
+    uses: metaplex-foundation/actions/.github/workflows/test-js-client.yml@f391c1325ab99e9485893be064ae3c11acf2393a # v2.3.1
     permissions:
       contents: read
     with:
@@ -137,7 +137,7 @@ jobs:
           && needs.test_js.result == 'success'
           && needs.test_programs.result == 'success'))
     needs: [check_tag, build_programs, test_js, test_programs]
-    uses: metaplex-foundation/actions/.github/workflows/deploy-program.yml@be9a347c2c170c005bac57adfe9403b29d0569a1 # v2.3.0
+    uses: metaplex-foundation/actions/.github/workflows/deploy-program.yml@f391c1325ab99e9485893be064ae3c11acf2393a # v2.3.1
     permissions:
       contents: write
     # GitHub Actions cannot look secrets up by a computed name, so the
